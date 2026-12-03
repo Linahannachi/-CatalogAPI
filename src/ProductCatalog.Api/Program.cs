@@ -19,10 +19,14 @@ app.UseSwagger();
 app.UseSwaggerUI();
 
 // Créer la base et la table si elles n'existent pas
-using (var scope = app.Services.CreateScope())
+// Sauf pendant les tests
+if (!app.Environment.IsEnvironment("Testing"))
 {
-    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-    db.Database.EnsureCreated();
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        db.Database.EnsureCreated();
+    }
 }
 
 // Vérifier que l'API fonctionne
@@ -61,6 +65,7 @@ app.MapPost("/api/products", async (
     return Results.Created($"/api/products/{product.Id}", product);
 })
 .WithName("CreateProduct");
+
 // Action de Suppression ajoutée par mon collaborateur
 app.MapDelete("/api/products/{id:int}", async (int id, AppDbContext db) =>
 {
@@ -76,9 +81,11 @@ app.MapDelete("/api/products/{id:int}", async (int id, AppDbContext db) =>
 
     db.Products.Remove(product);
     await db.SaveChangesAsync();
+
     return Results.NoContent();
 })
 .WithName("DeleteProduct");
+
 app.Run();
 
 public class Product
@@ -103,4 +110,8 @@ public class AppDbContext : DbContext
 
     public DbSet<Product> Products => Set<Product>();
 }
+
 // Test des pull requests !!!
+
+// Permet aux tests d'accéder à la classe Program
+public partial class Program { }

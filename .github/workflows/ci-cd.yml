@@ -1,0 +1,31 @@
+
+name: Product Catalog CI/CD
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  unit-tests:
+    name: Build and Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Restore dependencies
+        run: dotnet restore tests/ProductCatalog.Tests/ProductCatalog.Tests.csproj
+
+      - name: Build project
+        run: dotnet build tests/ProductCatalog.Tests/ProductCatalog.Tests.csproj --no-restore
+
+      - name: Run unit tests
+        run: dotnet test tests/ProductCatalog.Tests/ProductCatalog.Tests.csproj --no-build --filter "FullyQualifiedName~ProductUnitTests"
